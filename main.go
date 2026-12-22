@@ -3,9 +3,11 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net"
 	"net/http"
+	"net/url"
 	"os"
 	"os/exec"
 	"os/signal"
@@ -15,13 +17,16 @@ import (
 )
 
 const (
-	VERSION                 = "v0.1.3"
 	USAGE                   = "notifyme (%s)\nUsage: %s <command>\n"
 	MESSAGE_TEXT            = "*From*: %s (%s)\nFinish executing the command on the server"
 	MESSAGE_ATTACHMENT_TEXT = "*Command:* `%s`\n*Start at:* %s\n*End at:* %s\n*Duration:* %d seconds\n*Exit code:* %d"
 )
 
+// VERSION is set at build time from the git tag.
+var VERSION = "dev"
+
 var (
+	SLACK_URL     string = "https://hooks.slack.com/services/"
 	SLACK_CHANNEL string = ""
 	SLACK_TOKEN   string = ""
 )
@@ -40,17 +45,15 @@ type Attachment struct {
 	Footer string `json:"footer_icon,omitempty"`
 }
 
-func init() {
-	SLACK_CHANNEL = lookup_env("NOTIFYME_SLACK_CHANNEL", "alerts")
-	SLACK_TOKEN = lookup_env("NOTIFYME_SLACK_TOKEN", "")
-}
-
 func main() {
 	wait_for_interrupt()
 
 	command := get_command()
 
 	if len(command) > 0 {
+		SLACK_CHANNEL = lookup_env("NOTIFYME_SLACK_CHANNEL", "alerts")
+		SLACK_TOKEN = lookup_env("NOTIFYME_SLACK_TOKEN", "")
+
 		fmt.Printf("==> Run notifyme...\n")
 		fmt.Printf("--> Press Ctrl+C to end.\n")
 		start := current_timestamp()
@@ -116,10 +119,6 @@ func get_color(exitcode int) string {
 	return "good"
 }
 
-func compose_slack_message(command string, start string, end string, diff int, exitcode int) {
-
-}
-
 func (m *Message) AddAttachment(a *Attachment) {
 	m.Attachments = append(m.Attachments, a)
 }
@@ -129,24 +128,35 @@ func slack_hook(msg *Message) int {
 
 	req, err := http.NewRequest(
 		"POST",
-		"https://hooks.slack.com/services/"+SLACK_TOKEN,
+		SLACK_URL+SLACK_TOKEN,
 		bytes.NewReader(jsonValues),
 	)
 
 	if err != nil {
-		fmt.Print(err)
+		fmt.Printf("--> Slack error: %s\n", without_url(err))
+		return 0
 	}
 
 	req.Header.Set("Content-Type", "application/json")
 
 	client := &http.Client{}
 	resp, err := client.Do(req)
-	defer resp.Body.Close()
 	if err != nil {
-		fmt.Print(err)
+		fmt.Printf("--> Slack error: %s\n", without_url(err))
+		return 0
 	}
+	defer resp.Body.Close()
 
 	return resp.StatusCode
+}
+
+// without_url removes the URL from an HTTP error, because it contains the token.
+func without_url(err error) error {
+	var urlError *url.Error
+	if errors.As(err, &urlError) {
+		return urlError.Err
+	}
+	return err
 }
 
 func hostname() string {
