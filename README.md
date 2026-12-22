@@ -1,5 +1,8 @@
 # NotifyMe
 
+[![Test](https://github.com/nicola-strappazzon/notifyme/actions/workflows/test.yaml/badge.svg?branch=main)](https://github.com/nicola-strappazzon/notifyme/actions/workflows/test.yaml)
+[![Latest Release](https://img.shields.io/github/release/nicola-strappazzon/notifyme)](https://github.com/nicola-strappazzon/notifyme/releases)
+
 Execute command in bash and wait to finished execution to send notification via slack. It is good to save time for custom
 jobs when take much time to complete and have news when is finished and profit the time.
 
