@@ -61,3 +61,11 @@ git push origin v0.2.0
 
 GitHub Actions builds the binaries, creates the release and updates the cask in `nicola-strappazzon/homebrew-tap`. It
 needs the `Release` environment with a `GH_TOKEN` secret that can write to both repositories.
+
+## Release validation
+
+The [Release Check workflow](.github/workflows/release-check.yml) validates the
+GoReleaser configuration, builds a snapshot, and installs its generated cask in a
+temporary Homebrew prefix on macOS. It checks that quarantine is removed and the
+CLI starts successfully, without publishing a release or changing existing
+Homebrew installations.
