@@ -1,0 +1,29 @@
+name: Test
+
+on: [push]
+jobs:
+  test:
+    name: Check code quality and run tests
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Install Go
+      uses: actions/setup-go@v5
+      with:
+        go-version-file: go.mod
+
+    - name: Deadcode
+      run: go run golang.org/x/tools/cmd/deadcode@latest ./...
+
+    - name: Format
+      run: diff -u <(echo -n) <(gofmt -d ./)
+
+    - name: Suspicious constructs
+      run: go vet ./...
+
+    - name: Build
+      run: go build -v ./...
+
+    - name: Test
+      run: go test -v ./...
