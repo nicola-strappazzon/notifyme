@@ -1,0 +1,28 @@
+version: "3"
+
+tasks:
+  default:
+    desc: Show help
+    cmds:
+      - task --list
+
+  deps:
+    desc: Download dependencies
+    cmds:
+      - go mod tidy
+      - go mod download
+
+  build:
+    desc: Build binary
+    deps: [deps]
+    sources:
+      - ./**/*.go
+    generates:
+      - notifyme
+    cmds:
+      - go build -ldflags "-s -w" -o notifyme .
+
+  tests:
+    desc: Run tests
+    cmds:
+      - go test -v ./...
