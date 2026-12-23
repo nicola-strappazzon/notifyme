@@ -23,6 +23,14 @@ installed binary. No manual `xattr` command is needed. This applies only on macO
 
 ### Linux
 
+Install and activate [mise](https://mise.jdx.dev/getting-started), then run:
+
+```bash
+mise use -g github:nicola-strappazzon/notifyme@latest
+```
+
+#### Manual installation
+
 ```bash
 curl -sL https://github.com/nicola-strappazzon/notifyme/releases/latest/download/notifyme_linux_amd64.tar.gz | tar -xz
 sudo mv notifyme /usr/local/bin/notifyme
